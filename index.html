@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
+<title>旱季大脚印</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#87caca;color:#fffbea;font:15px system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{display:block;touch-action:none;cursor:grab}
+#splash{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(ellipse at 50% 60%,#488e91,#183f55);letter-spacing:3px}
+#splash i{width:52px;height:49px;border-radius:52% 52% 47% 47%;background:#ffd193;position:relative;animation:step 1.4s infinite}
+#splash i:before{content:'';position:absolute;background:#ffe8b2;width:13px;height:13px;border-radius:50%;top:-14px;left:20px;box-shadow:-17px 5px #ffe8b2,17px 5px #ffe8b2}
+@keyframes step{50%{transform:translateY(-10px) rotate(10deg)}}
+header{position:absolute;left:3.2vw;top:4.5vh;pointer-events:none;text-shadow:0 2px 8px #45290bbb}
+small{font-size:10px;letter-spacing:.33em;font-weight:700}h1{margin:3px 0;font:bold clamp(23px,2.4vw,44px) Songti SC,serif;letter-spacing:.09em}
+button,footer{background:#163c48d9;backdrop-filter:blur(8px);border-radius:28px;border:1px solid #fff4;position:absolute;color:inherit;box-shadow:0 4px 16px #50230621}
+button{top:4.5vh;right:3.2vw;font:inherit;cursor:pointer;padding:9px 17px}button:hover{background:#205b64}
+footer{bottom:4vh;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;padding:10px 20px;letter-spacing:.06em;text-align:center}
+b{color:#ffe393}footer span{font-size:13px;margin-left:18px;color:#dfefea}
+@media(max-width:680px){footer{font-size:13px;padding:8px 15px}footer span{display:block;margin:3px 0 0;font-size:11px}header{left:5vw}button{right:5vw}}
+</style>  <script type="module" crossorigin src="/elephant-pools-web/assets/index-C0ygTs00.js"></script>
+</head><body>
+<div id="splash" role="status"><i></i><h1>旱季大脚印</h1>河水正在漫进脚印…</div>
+<header><small>ELEPHANT POOLS</small><h1>旱季大脚印</h1></header>
+<button aria-label="复位">↺　复位</button>
+<footer><b>拖象鼻草环</b>　慢走连水 · 快走留塘<span>拖空地环绕　滚轮 / 双指缩放</span></footer>
+<!-- GAME-LOADING-BOOT:START -->
+<style data-game-loading>
+#splash{position:fixed;inset:0;z-index:2147483647;transition:opacity .32s ease}
+#splash[data-loading-state="done"]{opacity:0;pointer-events:none}
+#splash [data-loading-progress]{display:flex;align-items:center;gap:10px;width:min(240px,64vw);margin-top:12px}
+#splash [data-loading-progress][hidden]{display:none}
+#splash [data-loading-progress] progress{flex:1;height:6px;accent-color:currentColor}
+#splash [data-loading-percent]{font-style:normal;font-size:12px;letter-spacing:.04em;min-width:3em;text-align:right;font-variant-numeric:tabular-nums;opacity:.88}
+#splash [data-loading-retry]{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px}
+#splash [data-loading-retry][hidden]{display:none}
+#splash [data-loading-error]{margin:0;font-size:13px;opacity:.9;letter-spacing:.04em}
+#splash [data-loading-retry-btn]{appearance:none;border:1px solid currentColor;background:transparent;color:inherit;padding:7px 18px;border-radius:999px;font:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer}
+#splash [data-loading-retry-btn]:hover{opacity:.82}
+@media (prefers-reduced-motion:reduce){#splash{transition:none}}
+</style>
+<script data-game-loading>
+(function(){
+  var el=document.getElementById('splash');
+  if(!el||window.__GAME_LOADING__)return;
+  el.setAttribute('data-loading-state','loading');
+  var textEl=el.querySelector('[data-loading-text]')||el.querySelector('span');
+  if(textEl)textEl.setAttribute('data-loading-text','');
+  var progWrap=el.querySelector('[data-loading-progress]');
+  if(!progWrap){
+    progWrap=document.createElement('div');
+    progWrap.setAttribute('data-loading-progress','');
+    progWrap.hidden=true;
+    progWrap.innerHTML='<progress value="0" max="1" aria-label="加载进度"></progress><em data-loading-percent></em>';
+    el.appendChild(progWrap);
+  }
+  var bar=progWrap.querySelector('progress');
+  var pct=progWrap.querySelector('[data-loading-percent]');
+  var retryWrap=el.querySelector('[data-loading-retry]');
+  if(!retryWrap){
+    retryWrap=document.createElement('div');
+    retryWrap.setAttribute('data-loading-retry','');
+    retryWrap.hidden=true;
+    retryWrap.innerHTML='<p data-loading-error></p><button type="button" data-loading-retry-btn>重新加载</button>';
+    el.appendChild(retryWrap);
+  }
+  var errEl=retryWrap.querySelector('[data-loading-error]');
+  var retryBtn=retryWrap.querySelector('[data-loading-retry-btn]');
+  if(retryBtn){retryBtn.onclick=function(){location.reload();};}
+  var state='loading';
+  var STALL_MS=45000;
+  var slowMsg='加载耗时较长，可点击重试';
+  var slowTimer=0;
+  var lastRatio=-1;
+  var lastMsg=textEl?textEl.textContent:'';
+  function clearSlow(){
+    if(slowTimer){clearTimeout(slowTimer);slowTimer=0;}
+  }
+  function hideSlow(){
+    el.removeAttribute('data-loading-slow');
+    if(errEl&&errEl.textContent===slowMsg)errEl.textContent='';
+    if(state==='loading')retryWrap.hidden=true;
+  }
+  function armSlow(){
+    clearSlow();
+    if(state!=='loading')return;
+    slowTimer=setTimeout(function(){
+      if(state!=='loading')return;
+      el.setAttribute('data-loading-slow','true');
+      if(errEl&&!errEl.textContent)errEl.textContent=slowMsg;
+      retryWrap.hidden=false;
+    },STALL_MS);
+  }
+  function bumpSlow(){
+    hideSlow();
+    armSlow();
+  }
+  armSlow();
+  function cleanup(){
+    clearSlow();
+    window.removeEventListener('error',onErr,true);
+    window.removeEventListener('unhandledrejection',onRej);
+  }
+  function fail(msg){
+    if(state==='done')return;
+    state='error';
+    cleanup();
+    el.removeAttribute('data-loading-slow');
+    el.setAttribute('data-loading-state','error');
+    if(errEl)errEl.textContent=msg||'资源加载失败，请检查网络后重试';
+    retryWrap.hidden=false;
+  }
+  function onErr(e){
+    if(state!=='loading')return;
+    var t=e&&e.target;
+    if(t&&t!==window&&(t.tagName==='SCRIPT'||(t.tagName==='LINK'&&t.rel==='stylesheet'))){
+      fail('核心资源加载失败，请检查网络后重试');
+      return;
+    }
+    if(e&&e.error){fail('游戏启动异常，请点击重新加载');}
+  }
+  function onRej(){
+    if(state!=='loading')return;
+    fail('资源初始化失败，请点击重新加载');
+  }
+  window.addEventListener('error',onErr,true);
+  window.addEventListener('unhandledrejection',onRej);
+  window.__GAME_LOADING__={
+    getState:function(){return state;},
+    setMessage:function(msg){
+      if(state!=='loading'||!msg)return;
+      var s=String(msg);
+      if(textEl)textEl.textContent=s;
+      if(s!==lastMsg){lastMsg=s;bumpSlow();}
+    },
+    setProgress:function(loaded,total,msg){
+      if(state!=='loading')return;
+      var advanced=false;
+      if(msg){
+        var s=String(msg);
+        if(textEl)textEl.textContent=s;
+        if(s!==lastMsg){lastMsg=s;lastRatio=-1;advanced=true;}
+      }
+      if(typeof total==='number'&&total>0&&typeof loaded==='number'&&loaded>=0){
+        var r=Math.max(0,Math.min(1,loaded/total));
+        progWrap.hidden=false;
+        if(bar)bar.value=r;
+        if(pct)pct.textContent=Math.round(r*100)+'%';
+        if(r>lastRatio){lastRatio=r;advanced=true;}
+      }
+      if(advanced)bumpSlow();
+    },
+    fail:fail,
+    ready:function(){
+      if(state!=='loading')return;
+      state='done';
+      cleanup();
+      var remove=function(){if(el.parentNode)el.parentNode.removeChild(el);};
+      var hide=function(){
+        el.setAttribute('data-loading-state','done');
+        el.addEventListener('transitionend',remove,{once:true});
+        setTimeout(remove,500);
+      };
+      if(typeof requestAnimationFrame==='function')requestAnimationFrame(hide);
+      else hide();
+    }
+  };
+})();
+</script>
+<!-- GAME-LOADING-BOOT:END -->
+</body></html>
